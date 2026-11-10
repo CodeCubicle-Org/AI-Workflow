@@ -11,7 +11,11 @@ if (!fs.existsSync(source)) {
   process.exit(1);
 }
 
-const mirrors = [path.join(root, '.cursor', 'skills'), path.join(root, '.claude', 'skills')];
+const mirrors = [
+  path.join(root, '.cursor', 'skills'),
+  path.join(root, '.claude', 'skills'),
+  path.join(root, '.agents', 'skills'),
+];
 
 for (const dest of mirrors) {
   fs.rmSync(dest, { recursive: true, force: true });
@@ -19,4 +23,4 @@ for (const dest of mirrors) {
   fs.cpSync(source, dest, { recursive: true });
 }
 
-console.log('Synced skills/ -> .cursor/skills and .claude/skills');
+console.log('Synced skills/ -> .cursor/skills, .claude/skills, and .agents/skills');

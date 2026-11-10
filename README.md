@@ -10,14 +10,16 @@ Canonical skill definitions live under **`skills/<skill-name>/SKILL.md`**. [AGEN
 
 | Item | Description |
 |------|-------------|
-| [AGENTS.md](AGENTS.md) | Root instructions for coding agents: artifact locations, SDLC order, and pointers to each skill. **OpenAI Codex CLI** loads this automatically when you work in the repo (plus optional global rules under `~/.codex/`). |
+| [AGENTS.md](AGENTS.md) | Root instructions for coding agents: artifact locations, SDLC order, and pointers to each skill. **OpenAI Codex** loads this automatically in the repo (plus optional global guidance under `~/.codex/AGENTS.md`). |
 | [CLAUDE.md](CLAUDE.md) | **Claude Code** entry point; pulls in shared content via `@AGENTS.md` so project rules stay in one place. |
 | [GEMINI.md](GEMINI.md) | **Gemini CLI** entry point; includes `@AGENTS.md`. You can also add `AGENTS.md` to `context.fileName` in Gemini settings for tools that only read that filename. |
 | [docs/architecture.md](docs/architecture.md) | **Technical contract** for implementers: pinned stack (**React 19.2**, **Vite 7.3.x**, **Vitest** latest, **Tailwind CSS** latest, **React Compiler**, **Node.js > 24** for app/CI/tests), repo layout, NFRs, and boundaries. **`implement-story`** and **`check-story-size`** rely on it. |
 | [docs/testing-guide.md](docs/testing-guide.md) | How to run and write tests for that stack (Vitest + Vite `mergeConfig`, RTL, React Compiler–safe assertions, Tailwind-friendly checks). **`test-story`** must read this **before** any test work. It also states that formal **test plans** use a **test-to-feature matrix**, and story **`-test.md`** reports should mirror **TC ↔ feature ↔ AC** when a plan exists. |
 | `skills/<name>/SKILL.md` | Source-of-truth instructions per workflow (wishlist → PRD → stories → test planning → code → tests). Edit here first. |
-| `.cursor/skills/` · `.claude/skills/` | Mirrored copies of `skills/` so **Cursor** and **Claude Code** can list and invoke skills without custom paths. |
-| [scripts/sync-skills.js](scripts/sync-skills.js) | Cross-platform Node script: copies `skills/` into `.cursor/skills` and `.claude/skills`. Run after skill changes, before commit. Requires Node.js **16.7+** (script only; the **application** toolchain in [docs/architecture.md](docs/architecture.md) expects **Node > 24**). |
+| `.cursor/skills/` | Mirror for **Cursor** skill discovery (`/<skill-name>` or `@`). |
+| `.claude/skills/` | Mirror for **Claude Code** skill discovery. |
+| `.agents/skills/` | Mirror for **OpenAI Codex** skill discovery (`$<skill-name>` or `/skills`). |
+| [scripts/sync-skills.js](scripts/sync-skills.js) | Cross-platform Node script: copies `skills/` into `.cursor/skills`, `.claude/skills`, and `.agents/skills`. Run after skill changes, before commit. Requires Node.js **16.7+** (script only; the **application** toolchain in [docs/architecture.md](docs/architecture.md) expects **Node > 24**). |
 
 ### Test-to-feature traceability
 
@@ -61,25 +63,36 @@ Use the sequence below for an end-to-end run, or open a single skill when that i
 
 ### Cursor
 
-Skills are read from **`.cursor/skills/<skill-name>/SKILL.md`**. In Agent chat, run **`/<skill-name>`** (e.g. `/create-prd`) or attach the skill with **`@`**. See [Cursor: Skills](https://cursor.com/docs/context/skills).
+- **Instructions:** [AGENTS.md](AGENTS.md)
+- **Skills path:** `.cursor/skills/<skill-name>/SKILL.md`
+- **Invoke:** `/<skill-name>` (e.g. `/create-prd`) or attach with **`@`**
+- Docs: [Cursor Skills](https://cursor.com/docs/context/skills)
 
-### OpenAI Codex CLI
+### OpenAI Codex (CLI / IDE)
 
-Codex merges **[AGENTS.md](AGENTS.md)** into context for the repo. For step-by-step behavior, open or reference **`skills/<skill-name>/SKILL.md`** for that phase. See [Custom instructions with AGENTS.md](https://developers.openai.com/codex/guides/agents-md/).
+- **Instructions:** [AGENTS.md](AGENTS.md) (loaded automatically; optional global file at `~/.codex/AGENTS.md`)
+- **Skills path:** `.agents/skills/<skill-name>/SKILL.md` (repo mirror from `skills/`)
+- **Invoke:** `$<skill-name>` (e.g. `$create-prd`), **`/skills`** to pick one, or describe the task so Codex can match on the skill `description`
+- Personal skills (any repo): `~/.agents/skills/`
+- Docs: [Build skills](https://developers.openai.com/codex/skills/), [AGENTS.md](https://developers.openai.com/codex/guides/agents-md/)
 
 ### Claude Code
 
-**[CLAUDE.md](CLAUDE.md)** loads first; skills also live under **`.claude/skills/`**. See [Claude Code: memory](https://code.claude.com/docs/en/memory).
+- **Instructions:** [CLAUDE.md](CLAUDE.md) (includes `@AGENTS.md`)
+- **Skills path:** `.claude/skills/<skill-name>/SKILL.md`
+- Docs: [Claude Code memory](https://code.claude.com/docs/en/memory)
 
 ### Google Gemini CLI
 
-**[GEMINI.md](GEMINI.md)** at the repo root supplies project context; see [GEMINI.md context files](https://google-gemini.github.io/gemini-cli/docs/cli/gemini-md.html).
+- **Instructions:** [GEMINI.md](GEMINI.md) (includes `@AGENTS.md`)
+- Skills are not auto-discovered the same way; point Gemini at [AGENTS.md](AGENTS.md) / the relevant `skills/<name>/SKILL.md` when needed
+- Docs: [GEMINI.md context files](https://google-gemini.github.io/gemini-cli/docs/cli/gemini-md.html)
 
 ## Maintaining the skill files
 
-1. Edit **`skills/<skill-name>/SKILL.md`**.
-2. From the repository root: **`node scripts/sync-skills.js`**
-3. Commit **`skills/`** together with **`.cursor/skills/`** and **`.claude/skills/`** so clones stay consistent.
+1. Edit **`skills/<skill-name>/SKILL.md`** (source of truth).
+2. From the repository root: **`node scripts/sync-skills.js`** — refreshes `.cursor/skills`, `.claude/skills`, and `.agents/skills`.
+3. Commit **`skills/`** together with all three mirrors so clones stay consistent across Cursor, Claude Code, and Codex.
 
 ---
 

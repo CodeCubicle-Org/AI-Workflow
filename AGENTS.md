@@ -44,7 +44,7 @@ Each skill is a folder with `SKILL.md`. **Read the matching file** when executin
 | implement-story | `skills/implement-story/SKILL.md` |
 | test-story | `skills/test-story/SKILL.md` |
 
-Cursor also discovers the same folders under `.cursor/skills/`; Claude Code can load `.claude/skills/`. **After editing `skills/`, run `node scripts/sync-skills.js`** so mirrors stay aligned before you commit.
+Cursor discovers the same folders under `.cursor/skills/`; Claude Code under `.claude/skills/`; OpenAI Codex under `.agents/skills/`. **After editing `skills/`, run `node scripts/sync-skills.js`** so mirrors stay aligned before you commit.
 
 ## Operating rules
 
