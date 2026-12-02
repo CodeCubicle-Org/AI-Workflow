@@ -2,7 +2,7 @@
 
 Materials for the **AI Workflow** workshop by [CodeCubicle.ch](https://codecubicle.ch) and [ProAgile.se](https://proagile.se).
 
-This repository is a **portable SDLC playbook**: reusable **skills** (markdown workflows) that guide an AI assistant from early discovery through implementation and verification. The same skill definitions work across **Cursor**, **OpenAI Codex CLI**, **Claude Code**, and **Google Gemini CLI**—each tool loads shared project instructions and, where supported, discovers individual skills on disk.
+This repository is a **portable SDLC playbook**: reusable **skills** (markdown workflows) that guide an AI assistant from early discovery through implementation and verification. The same skill definitions work across **Cursor**, **OpenAI Codex CLI**, **Claude Code**, **Google Gemini CLI**, and **Replit Agent**—each tool loads shared project instructions and, where supported, discovers individual skills on disk.
 
 Canonical skill definitions live under **`skills/<skill-name>/SKILL.md`**. [AGENTS.md](AGENTS.md) is the shared index: phase order, default file paths, operating rules, and links to every skill.
 
@@ -13,12 +13,13 @@ Canonical skill definitions live under **`skills/<skill-name>/SKILL.md`**. [AGEN
 | [AGENTS.md](AGENTS.md) | Root instructions for coding agents: artifact locations, SDLC order, and pointers to each skill. **OpenAI Codex** loads this automatically in the repo (plus optional global guidance under `~/.codex/AGENTS.md`). |
 | [CLAUDE.md](CLAUDE.md) | **Claude Code** entry point; pulls in shared content via `@AGENTS.md` so project rules stay in one place. |
 | [GEMINI.md](GEMINI.md) | **Gemini CLI** entry point; includes `@AGENTS.md`. You can also add `AGENTS.md` to `context.fileName` in Gemini settings for tools that only read that filename. |
+| [replit.md](replit.md) | **Replit Agent** entry point; points at [AGENTS.md](AGENTS.md) and the `.agents/skills/` mirror Replit discovers automatically. |
 | [docs/architecture.md](docs/architecture.md) | **Technical contract** for implementers: pinned stack (**React 19.2**, **Vite 7.3.x**, **Vitest** latest, **Tailwind CSS** latest, **React Compiler**, **Node.js > 24** for app/CI/tests), repo layout, NFRs, and boundaries. **`implement-story`** and **`check-story-size`** rely on it. |
 | [docs/testing-guide.md](docs/testing-guide.md) | How to run and write tests for that stack (Vitest + Vite `mergeConfig`, RTL, React Compiler–safe assertions, Tailwind-friendly checks). **`test-story`** must read this **before** any test work. It also states that formal **test plans** use a **test-to-feature matrix**, and story **`-test.md`** reports should mirror **TC ↔ feature ↔ AC** when a plan exists. |
 | `skills/<name>/SKILL.md` | Source-of-truth instructions per workflow (wishlist → PRD → stories → test planning → code → tests). Edit here first. |
 | `.cursor/skills/` | Mirror for **Cursor** skill discovery (`/<skill-name>` or `@`). |
 | `.claude/skills/` | Mirror for **Claude Code** skill discovery. |
-| `.agents/skills/` | Mirror for **OpenAI Codex** skill discovery (`$<skill-name>` or `/skills`). |
+| `.agents/skills/` | Mirror for **OpenAI Codex** (`$<skill-name>` or `/skills`) and **Replit Agent** (`/<skill-name>` or the skill picker) discovery. |
 | [scripts/sync-skills.js](scripts/sync-skills.js) | Cross-platform Node script: copies `skills/` into `.cursor/skills`, `.claude/skills`, and `.agents/skills`. Run after skill changes, before commit. Requires Node.js **16.7+** (script only; the **application** toolchain in [docs/architecture.md](docs/architecture.md) expects **Node > 24**). |
 
 ### Test-to-feature traceability
@@ -88,11 +89,18 @@ Use the sequence below for an end-to-end run, or open a single skill when that i
 - Skills are not auto-discovered the same way; point Gemini at [AGENTS.md](AGENTS.md) / the relevant `skills/<name>/SKILL.md` when needed
 - Docs: [GEMINI.md context files](https://google-gemini.github.io/gemini-cli/docs/cli/gemini-md.html)
 
+### Replit Agent
+
+- **Instructions:** [replit.md](replit.md) (points at [AGENTS.md](AGENTS.md); Replit loads `replit.md` automatically)
+- **Skills path:** `.agents/skills/<skill-name>/SKILL.md` (same mirror as Codex; Agent Skills open standard)
+- **Invoke:** `/<skill-name>` (e.g. `/create-prd`), the skill picker, or describe the task so Agent can match on the skill `description`
+- Docs: [Agent Skills](https://docs.replit.com/features/agent/skills), [replit.md](https://docs.replit.com/features/project-setup/replit-dot-md)
+
 ## Maintaining the skill files
 
 1. Edit **`skills/<skill-name>/SKILL.md`** (source of truth).
 2. From the repository root: **`node scripts/sync-skills.js`** — refreshes `.cursor/skills`, `.claude/skills`, and `.agents/skills`.
-3. Commit **`skills/`** together with all three mirrors so clones stay consistent across Cursor, Claude Code, and Codex.
+3. Commit **`skills/`** together with all three mirrors so clones stay consistent across Cursor, Claude Code, Codex, and Replit.
 
 ---
 
